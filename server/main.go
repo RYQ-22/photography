@@ -57,6 +57,7 @@ func (a *App) routes() http.Handler {
 	// 公开
 	mux.HandleFunc("GET /api/photos", a.listPublic)
 	mux.HandleFunc("GET /api/site", a.getSite)
+	mux.HandleFunc("GET /favicon.ico", a.favicon)
 	mux.Handle("GET /uploads/large/", http.StripPrefix("/uploads/large/", noDir(http.FileServer(http.Dir(filepath.Join(a.dataDir, "large"))))))
 	mux.Handle("GET /uploads/thumb/", http.StripPrefix("/uploads/thumb/", noDir(http.FileServer(http.Dir(filepath.Join(a.dataDir, "thumb"))))))
 

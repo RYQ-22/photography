@@ -407,8 +407,4 @@
 
   // ---------- Start ----------
   fetch('/api/admin/me').then((r) => (r.ok ? showLibrary() : showLogin())).catch(showLogin);
-  // 后台的网站图标也用头像
-  fetch('/api/site').then((r) => r.json()).then((s) => {
-    if (s.avatar) document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]').forEach((l) => { l.href = s.avatar; });
-  }).catch(() => {});
 })();

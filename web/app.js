@@ -11,10 +11,9 @@
   const photos = photosData || [];
   if (site) applySite(site);
 
-  // 网站图标用头像：先直接用原图，再尽量裁成正方形的 64px 小图（图床不允许跨域读取时就保留原图）
+  // 网站图标本身由服务器的 /favicon.ico 指向头像；这里再把它裁成正方形的 64px 小图，
+  // 头像不是正方形时图标也不会被压扁（图床不允许跨域读取时就保持原样）
   function setFavicon(src) {
-    const links = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
-    links.forEach((l) => { l.href = src; });
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
