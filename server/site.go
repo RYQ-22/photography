@@ -134,18 +134,6 @@ func (a *App) getSite(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, s)
 }
 
-// favicon：网站图标就是 Site Info 里设置的头像——跳转到头像地址，改了头像图标就跟着变。
-// 头像地址在保存时已校验过（只能是 http(s) 网址或本站路径），这里不会跳到别的协议。
-func (a *App) favicon(w http.ResponseWriter, r *http.Request) {
-	s, err := a.db.GetSite()
-	if err != nil || s.Avatar == "" {
-		http.NotFound(w, r)
-		return
-	}
-	w.Header().Set("Cache-Control", "no-cache")
-	http.Redirect(w, r, s.Avatar, http.StatusFound)
-}
-
 func (a *App) saveSite(w http.ResponseWriter, r *http.Request) {
 	var s Site
 	if err := readJSON(r, &s); err != nil {
