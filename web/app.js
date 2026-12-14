@@ -11,22 +11,6 @@
   const photos = photosData || [];
   if (site) applySite(site);
 
-  // 网站图标本身由服务器的 /favicon.ico 指向头像；这里再把它裁成正方形的 64px 小图，
-  // 头像不是正方形时图标也不会被压扁（图床不允许跨域读取时就保持原样）
-  function setFavicon(src) {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = () => {
-      try {
-        const n = 64, k = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas');
-        c.width = c.height = n;
-        c.getContext('2d').drawImage(img, (img.naturalWidth - k) / 2, (img.naturalHeight - k) / 2, k, k, 0, 0, n, n);
-        document.querySelector('link[rel="icon"]').href = c.toDataURL('image/png');
-      } catch (_) { /* 跨域受限：保留原图地址 */ }
-    };
-    img.src = src;
-  }
-
   // 把后台设置的文字和链接填进页面；只用 textContent / 属性赋值，不拼 HTML
   function applySite(s) {
     if (s.title) document.title = s.title;
@@ -46,7 +30,6 @@
     if (s.avatar && /^(https?:\/\/|\/(?!\/))/i.test(s.avatar)) {
       const img = document.querySelector('.tile-avatar img');
       if (img && img.getAttribute('src') !== s.avatar) img.src = s.avatar;
-      setFavicon(s.avatar);
     }
     if (s.name) {
       document.querySelector('h1.sr-only').textContent = `${s.name} — Photography`;
