@@ -4,7 +4,10 @@
    - 照片“快门”进场：边往上滑边从上往下显露
    - 底栏固定在页面底部，方块描边按钮与页边对齐 */
 
-:root { --m: calc(98.46 / 1280 * 100vw); } /* 页边距 = 列间距 */
+:root {
+  --m: calc(98.46 / 1280 * 100vw); /* 页边距 */
+  --g: calc(76 / 1280 * 100vw);    /* 照片间距：比页边距略小，一行 4 张时照片大一点、更紧凑 */
+}
 
 /* ---- 背后的大字 ---- */
 .giant {
@@ -14,7 +17,7 @@
   text-align: center; white-space: nowrap;
   font-family: "Noto Serif Display", "Didot", "Bodoni 72", "Bodoni MT", serif;
   font-weight: 300; font-stretch: 62.5%; font-variation-settings: "wdth" 62.5;
-  font-size: min(44vh, 31vw); line-height: 1em;
+  font-size: min(33vh, 23vw); line-height: 1em;
   text-transform: uppercase; letter-spacing: -.01em;
   color: var(--fg);
 }
@@ -27,7 +30,7 @@
 .work { padding: 0 var(--m); }
 .grid {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--m); align-items: start;
+  gap: var(--g); align-items: start;
   /* --stage：开场第二段对应的滚动距离（app.js 设置），照片墙在它下面 */
   padding: calc(49 / 1280 * 100vw + var(--stage, 0px)) 0 calc(var(--m) * 1.5);
 }
@@ -83,9 +86,9 @@
 .dock .theme-toggle:hover .dot { background: var(--bg); }
 
 @media (max-width: 760px) {
-  :root { --m: 6vw; }
+  :root { --m: 6vw; --g: 6vw; }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: calc(6vw + var(--stage, 0px)); }
-  .giant { font-size: min(36vh, 34vw); }
+  .giant { font-size: min(28vh, 26vw); }
   .dock { padding: 12px var(--m); gap: 10px; }
 }
 
