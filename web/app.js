@@ -17,7 +17,9 @@
     const meta = document.querySelector('meta[name="description"]');
     if (meta && s.description) meta.content = s.description;
     if (s.wordmark) {
-      document.querySelector('.giant-word').textContent = s.wordmark;
+      const gw = document.querySelector('.giant-word');
+      gw.textContent = s.wordmark;
+      gw.dataset.text = s.wordmark; // 光影用的那层字（::after）读这个
       // 大字的字体只下载用到的字符：默认只有 R1CKY，换了名字就按新的字符再取一次
       const chars = [...new Set(s.wordmark.toUpperCase().replace(/\s/g, ''))].join('');
       if ([...chars].some((c) => !'R1CKY'.includes(c))) {
@@ -209,6 +211,16 @@
       g.x0 = (vw - (g.size + gap + ww)) / 2; g.y0 = vh / 2 - g.size / 2;
       g.shift = (g.size + gap) / 2;
     }
+    // 光影用的几何：字不位移时的位置；光束方向按头像落位时的位置定好，之后不变
+    g.wordLeft0 = (vw - ww) / 2; g.wordTop0 = vh / 2 - H / 2;
+    if (avatarTile) {
+      const sx = g.tileLeft + g.tileW / 2, sy = g.tileTop - D + g.tileW / 2; // 落位时头像中心（视口坐标）
+      const tx = g.wordLeft0 + ww * 0.45, ty = g.wordTop0 + H * 0.62;      // 那时光束照向字的中下部
+      const dist = Math.hypot(tx - sx, ty - sy);
+      word.style.setProperty('--la', (Math.atan2(tx - sx, sy - ty) * 180 / Math.PI - 22).toFixed(1) + 'deg');
+      word.style.setProperty('--r1', Math.round(dist * 0.5) + 'px');
+      word.style.setProperty('--r2', Math.round(dist * 1.7) + 'px');
+    }
     // 第一屏的照片按行排好，逐行进场
     const tops = [...new Set(scrubTiles.map((it) => Math.round(it.tile.getBoundingClientRect().top + scrollY)))].sort((a, b) => a - b);
     scrubTiles.forEach((it) => { it.row = Math.min(2, tops.indexOf(Math.round(it.tile.getBoundingClientRect().top + scrollY))); });
@@ -228,6 +240,7 @@
   function apply(s, p) {
     if (STAGE && !done && p >= 0.99 && s >= G.D) done = true; // 99% 时缓动后的位置已和终点差不到 1px
     if (done) p = 1;
+    let cx, cy, shift = 0; // 光源（头像中心，视口坐标）和名字当前的横向位移，给光影用
     if (STAGE && !collapsed) {
       const e = easeInOut(p);
       if (p >= 0.999) { // 落位：换成照片墙里真正的那一格
@@ -240,8 +253,10 @@
         const dx = (G.tileLeft - G.x0) * e, dy = (G.tileTop - Math.max(s, G.D) - G.y0) * e;
         const sc = 1 + (G.tileW / G.size - 1) * e;
         fly.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${sc})`;
+        cx = G.x0 + dx + G.size * sc / 2; cy = G.y0 + dy + G.size * sc / 2;
       }
-      word.style.transform = e < 1 ? `translate3d(${G.shift * (1 - e)}px, 0, 0)` : '';
+      shift = e < 1 ? G.shift * (1 - e) : 0;
+      word.style.transform = shift ? `translate3d(${shift}px, 0, 0)` : '';
       for (const it of scrubTiles) {
         const k = easeInOut(clamp01((p - 0.25 - 0.1 * it.row) / 0.5));
         it.tile.style.opacity = k > 0 ? '1' : '0';
@@ -254,7 +269,28 @@
       liftShown = lift;
       giant.style.transform = lift ? `translate3d(0, calc(-50% - ${lift}px), 0)` : '';
     }
+    if (avatarTile && cx === undefined) { cx = G.tileLeft + G.tileW / 2; cy = G.tileTop - s + G.tileW / 2; }
+    light(p, cx, cy, shift);
     if (done && !collapsed) collapse(); // 头像一落位就收起顶部空白（放在最后，collapse 里会再 apply 一次）
+  }
+
+  // 大字的光影（样式见 home.css 的 .giant-word）。光源 = 头像中心，全部用缓存的几何算出来，
+  // 每帧不读布局，只在数值变化时写几个 CSS 变量（光源位置取到 0.5px）。
+  let lightKey = '';
+  function light(p, cx, cy, shift) {
+    if (!avatarTile) return;
+    const e = easeInOut(p);
+    const half = (v) => (Math.round(v * 2) / 2) + 'px';
+    const vals = {
+      '--amb': (100 - 86 * e).toFixed(1) + '%',
+      '--spot': e.toFixed(3),
+      '--lx': half(cx - (G.wordLeft0 + shift)),          // 光源相对于字的左上角
+      '--ly': half(cy - (G.wordTop0 - Math.max(0, liftShown))),
+    };
+    const key = vals['--amb'] + vals['--spot'] + vals['--lx'] + vals['--ly'];
+    if (key === lightKey) return;
+    lightKey = key;
+    for (const k in vals) word.style.setProperty(k, vals[k]);
   }
   function frame(now) {
     rafId = 0;

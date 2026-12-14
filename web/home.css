@@ -25,6 +25,34 @@
 .js .giant { clip-path: inset(50% 0); }
 .js .giant.shown { clip-path: none; }
 .giant-word { display: inline-block; will-change: transform; }
+/* ---- 大字的光影 ----
+   想象头像是一盏灯：从头像中心朝右下方打出一束光（方向按头像落位时的位置定好，之后不变）。
+   - 本体 = 环境光下的字：开场时 --amb = 100%（纯黑）；往下滚时降到 14%，退成很淡的底纹
+   - ::after = 同样的字叠在上面、保持原本的浓度，只在“被照到”的地方露出来：
+     遮罩 = 锥形光束（方向 --la，起点 --lx/--ly）∩ 距离衰减（--r1 内全亮，--r2 外全暗）
+     整体强度 --spot 跟着开场从 0 增到 1
+   往下滚时头像跟着页面上移，光源位置变了，光束扫过的字和亮度都会跟着变；滚得越深，头像离得越远，字越暗。
+   “亮”=“看得清”：浅色主题下被照到的字更黑，深色主题下更亮。变量由 app.js 更新，只在数值变化时写入。 */
+.giant-word {
+  --amb: 100%; --spot: 0; --lx: 0px; --ly: 0px; --la: 110deg; --r1: 200px; --r2: 800px;
+  position: relative;
+  color: color-mix(in srgb, var(--fg) var(--amb), var(--bg));
+}
+.giant-word::after {
+  content: attr(data-text);
+  position: absolute; inset: 0;
+  color: var(--fg);
+  opacity: var(--spot);
+  pointer-events: none;
+  -webkit-mask-image:
+    conic-gradient(from var(--la) at var(--lx) var(--ly), transparent 0deg, #000 9deg, #000 35deg, transparent 44deg, transparent 360deg),
+    radial-gradient(circle at var(--lx) var(--ly), #000 var(--r1), transparent var(--r2));
+  mask-image:
+    conic-gradient(from var(--la) at var(--lx) var(--ly), transparent 0deg, #000 9deg, #000 35deg, transparent 44deg, transparent 360deg),
+    radial-gradient(circle at var(--lx) var(--ly), #000 var(--r1), transparent var(--r2));
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
 
 /* ---- 照片墙 ---- */
 .work { padding: 0 var(--m); }
