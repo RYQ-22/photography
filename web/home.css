@@ -1,0 +1,95 @@
+/* 首页：照片墙（版式参考 Hannah Miles）
+   - 背后固定一个超大的窄体衬线名字，开场时从中线向上下展开，照片从它上面滚过
+   - 四列小图，页边距与列间距相同，统一裁成 4:5 / 5:4 / 1:1，网格里不放文字
+   - 照片“快门”进场：边往上滑边从上往下显露
+   - 底栏固定在页面底部，方块描边按钮与页边对齐 */
+
+:root { --m: calc(98.46 / 1280 * 100vw); } /* 页边距 = 列间距 */
+
+/* ---- 背后的大字 ---- */
+.giant {
+  position: fixed; left: 0; top: 50%; z-index: -1;
+  width: 100%; transform: translateY(-50%); will-change: transform;
+  overflow: hidden; pointer-events: none; user-select: none;
+  text-align: center; white-space: nowrap;
+  font-family: "Noto Serif Display", "Didot", "Bodoni 72", "Bodoni MT", serif;
+  font-weight: 300; font-stretch: 62.5%; font-variation-settings: "wdth" 62.5;
+  font-size: min(44vh, 31vw); line-height: 1em;
+  text-transform: uppercase; letter-spacing: -.01em;
+  color: var(--fg);
+}
+/* 开场：由 app.js 把 clip-path 从 inset(50% 0) 展开到 inset(0)，即从中线向上下展开；头像用同一个动画 */
+.js .giant { clip-path: inset(50% 0); }
+.js .giant.shown { clip-path: none; }
+.giant-word { display: inline-block; will-change: transform; }
+
+/* ---- 照片墙 ---- */
+.work { padding: 0 var(--m); }
+.grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--m); align-items: start;
+  /* --stage：开场第二段对应的滚动距离（app.js 设置），照片墙在它下面 */
+  padding: calc(49 / 1280 * 100vw + var(--stage, 0px)) 0 calc(var(--m) * 1.5);
+}
+.tile { cursor: zoom-in; }
+.tile.port .tile-img { aspect-ratio: 4 / 5; }
+.tile.land .tile-img { aspect-ratio: 5 / 4; }
+.tile.sq .tile-img { aspect-ratio: 1; }
+.tile-img { display: block; }
+.tile-img img { height: 100%; object-fit: cover; }
+
+/* 头像：照片墙的第一格，和照片一样大。开场时由 app.js 的 .intro-avatar 先陪名字出场，
+   跟着滚动落位后这一格才显示（.placed），不参与照片的“快门”进场 */
+.tile-avatar { cursor: pointer; }
+.tile-avatar .tile-img { width: 100%; padding: 0; }
+.intro-avatar {
+  position: fixed; z-index: 5; overflow: hidden; pointer-events: none;
+  background: var(--tile); transform-origin: 0 0; will-change: transform;
+}
+.intro-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 快门进场：第一屏的照片（.scrub）由 app.js 跟着滚动逐行显露；其余的滚动到眼前时按时间进场 */
+.js .grid .tile { opacity: 0; }
+.js .grid.ready .tile.in:not(.tile-avatar):not(.scrub) { opacity: 1; animation: shutter-in 1s cubic-bezier(.77, 0, .175, 1) both; }
+@keyframes shutter-in {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(var(--shutter-y, 100px)); }
+  to { clip-path: inset(0); transform: none; }
+}
+.js .grid .tile-avatar.placed { opacity: 1; }
+
+/* ---- About / 页脚：保持原来的样子，只和照片墙对齐；不再铺底色，
+   滚到底部时由 app.js 把背后的大字往上推，不让它被 About 盖住 ---- */
+.about { max-width: none; margin: 0; padding: 0 var(--m); }
+.footer { max-width: none; padding: 64px var(--m) 104px; }
+
+/* ---- 底栏 ---- */
+.dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+  display: flex; justify-content: flex-end; align-items: center; gap: 16px;
+  padding: 0 var(--m) calc(36 / 1280 * 100vw);
+  pointer-events: none;
+}
+.dock > * { pointer-events: auto; }
+.box-btn {
+  display: inline-flex; align-items: center; height: 39px; padding: 0 11px;
+  font: 700 12px/1 var(--sans); text-transform: uppercase;
+  color: var(--fg); background: var(--bg); border: 1px solid var(--fg);
+  transition: color .2s, background-color .2s;
+}
+.box-btn:hover { color: var(--bg); background: var(--fg); }
+.dock .theme-toggle { position: relative; width: 52px; padding: 0; }
+.dock .theme-toggle .dot { top: 13px; left: 13px; width: 11px; height: 11px; }
+[data-theme="dark"] .dock .theme-toggle .dot { transform: translateX(14px); }
+.dock .theme-toggle:hover .dot { background: var(--bg); }
+
+@media (max-width: 760px) {
+  :root { --m: 6vw; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: calc(6vw + var(--stage, 0px)); }
+  .giant { font-size: min(36vh, 34vw); }
+  .dock { padding: 12px var(--m); gap: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .giant { clip-path: none; }
+  .js .grid .tile { opacity: 1; animation: none; }
+}

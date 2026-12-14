@@ -1,0 +1,212 @@
+/* ===== Tokens ===== */
+:root {
+  --bg: #ffffff;
+  --fg: #111111;
+  --muted: #7a7a7a;
+  --line: #e8e8e8;
+  --tile: #f2f2f2;
+  --accent: #b3562a; /* 只给后台的错误 / 删除提示用，前台不用强调色 */
+  /* 一套系统字体：Mac / iPhone 上是 SF Pro + 苹方，Windows 上是 Segoe UI + 微软雅黑 */
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI",
+          "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --pad: clamp(20px, 4vw, 56px);
+  --gap: clamp(10px, 1.4vw, 18px);
+  /* 动效：位移类交给 app.js 的弹簧；CSS 只做淡入淡出，统一一条曲线 */
+  --ease: cubic-bezier(.25, .1, .25, 1);
+  --fade: .3s;
+}
+[data-theme="dark"] {
+  --bg: #121212;
+  --fg: #ecebe8;
+  --muted: #8d8b86;
+  --line: #2a2a2a;
+  --tile: #1d1d1d;
+  --accent: #e0895c;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scrollbar-gutter: stable; } /* 页面内跳转由 app.js 自己平滑滚动 */
+html.lb-lock { overflow: hidden; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+a { color: inherit; text-decoration: none; }
+img { display: block; max-width: 100%; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ===== Top bar ===== */
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px var(--pad);
+  background: var(--bg);
+  border-bottom: 1px solid transparent;
+  transition: border-color var(--fade) var(--ease);
+}
+.topbar.scrolled { border-bottom-color: var(--line); }
+.wordmark { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.topnav { display: flex; align-items: center; gap: 24px; font-size: 13px; }
+.theme-toggle {
+  width: 30px; height: 16px; border: 1px solid var(--line);
+  position: relative;
+}
+.theme-toggle .dot {
+  position: absolute; top: 2px; left: 2px; width: 10px; height: 10px;
+  background: var(--fg); transition: transform .3s var(--ease);
+}
+[data-theme="dark"] .theme-toggle .dot { transform: translateX(14px); }
+
+/* ===== 照片格子（版式见 home.css） ===== */
+.grid-empty { font-size: 13px; color: var(--muted); padding: 40px 0; }
+
+.tile-img { position: relative; aspect-ratio: var(--ar); background: var(--tile); overflow: hidden; }
+.tile-img img {
+  position: relative; width: 100%; height: auto;
+  opacity: 0; transition: opacity .4s var(--ease);
+}
+.tile-img img.loaded { opacity: 1; }
+/* 灯箱打开 / 关闭的过程中，这张图“飞”在灯箱里，网格里的原位先空着 */
+.tile.hero .tile-img > *, .tile.hero .tile-img::after { visibility: hidden; }
+/* 悬停：照片本身不放大、不变色，只在上面盖一层极淡的暗色（像手指按上去的阴影），其他照片保持不动 */
+.tile-img::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: #000; opacity: 0;
+  transition: opacity .35s var(--ease);
+}
+@media (hover: hover) {
+  .tile:hover .tile-img::after { opacity: .06; }
+  [data-theme="dark"] .tile:hover .tile-img::after { opacity: .14; }
+}
+
+/* 占位色块：10px 左右的小图，放大后模糊，四周放大一点盖住模糊边缘 */
+canvas.ph {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  filter: blur(14px); transform: scale(1.12);
+}
+
+/* ===== About ===== */
+.about {
+  display: grid; grid-template-columns: 2fr 1fr; gap: 40px;
+  max-width: 1400px; margin: clamp(64px, 10vw, 140px) auto 0;
+  padding: 0 var(--pad);
+}
+.about > div { border-top: 1px solid var(--line); padding-top: 18px; }
+.about h2 { font-size: 12px; font-weight: 400; color: var(--muted); }
+.about p { margin-top: 16px; font-size: clamp(17px, 1.6vw, 21px); line-height: 1.4; letter-spacing: -.01em; max-width: 36ch; }
+.links { list-style: none; margin-top: 16px; }
+.links li { border-bottom: 1px solid var(--line); }
+.links a { display: block; padding: 10px 0; }
+.links a:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+@media (max-width: 760px) {
+  .about { grid-template-columns: 1fr; }
+  .topnav { gap: 18px; }
+}
+
+.footer {
+  display: flex; justify-content: space-between;
+  max-width: 1400px; margin: 0 auto;
+  padding: clamp(56px, 8vw, 100px) var(--pad) 32px;
+  font-size: 12px; color: var(--muted);
+}
+.footer button { color: inherit; transition: color var(--fade) var(--ease); }
+.footer button:hover { color: var(--fg); }
+
+/* ===== Lightbox =====
+   位移、缩放和背景透明度都由 app.js 的弹簧驱动（--o 是背景与界面的不透明度），CSS 只负责布局。 */
+.lightbox {
+  --o: 0;
+  position: fixed; inset: 0; z-index: 50;
+  visibility: hidden; overflow: hidden;
+  touch-action: none; /* 手势全部由 app.js 处理 */
+  user-select: none; -webkit-user-select: none;
+}
+.lightbox.open { visibility: visible; }
+.lightbox.closing { pointer-events: none; }
+.lb-bg { position: absolute; inset: 0; background: var(--bg); opacity: var(--o); }
+.lb-track, .lb-slide { position: absolute; inset: 0; }
+.lb-frame {
+  position: absolute; overflow: hidden;
+  background: var(--tile);
+  transform-origin: 50% 50%;
+  cursor: zoom-in;
+}
+.lightbox.zoomed .lb-frame { cursor: grab; }
+.lightbox.zoomed.dragging .lb-frame { cursor: grabbing; }
+.lb-frame img { -webkit-user-drag: none; }
+.lb-frame img, .lb-frame canvas.ph { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lb-frame canvas.ph { filter: blur(20px); transform: scale(1.1); }
+.lb-thumb { opacity: 0; }
+.lb-thumb.ready { opacity: 1; }
+/* 换图时旧图立即隐藏，新图到了再淡入，免得闪一下上一张 */
+.lb-full { opacity: 0; }
+.lb-full.loaded { opacity: 1; transition: opacity .3s var(--ease); }
+
+/* 界面跟着背景一起出现，但晚一点、快一点，照片先到位 */
+.lb-ui {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: clamp(0, calc((var(--o) - .5) * 2), 1);
+  font-size: 13px; color: var(--muted);
+}
+.lb-ui > * { pointer-events: auto; }
+.lb-close, .lb-nav, .lb-info { color: var(--muted); transition: color var(--fade) var(--ease), opacity .2s var(--ease), background .2s var(--ease); }
+.lb-close:hover, .lb-nav:hover, .lb-info:hover, .lb-info[aria-pressed="true"] { color: var(--fg); }
+.lb-close { position: absolute; top: 12px; right: calc(var(--pad) - 10px); padding: 6px 10px; }
+.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); padding: 24px 10px; }
+.lb-prev { left: calc(var(--pad) - 10px); }
+.lb-next { right: calc(var(--pad) - 10px); }
+.lb-bar {
+  position: absolute; left: var(--pad); right: var(--pad); bottom: 0; min-height: 64px;
+  display: flex; align-items: center; gap: 24px;
+}
+.lb-meta { flex: 1; min-width: 0; display: flex; gap: 14px; align-items: baseline; overflow: hidden; white-space: nowrap; }
+.lb-title { color: var(--fg); overflow: hidden; text-overflow: ellipsis; }
+.lb-exif { display: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lightbox.info .lb-exif { display: block; }
+.lb-info { padding: 6px 0; }
+/* 放大时让出画面：说明和翻页按钮淡出，关闭按钮加底色以免压在照片上看不清 */
+.lightbox.zoomed .lb-nav,
+.lightbox.zoomed .lb-bar { opacity: 0; pointer-events: none; }
+.lightbox.zoomed .lb-bar { transition: opacity .2s var(--ease); }
+.lightbox.zoomed .lb-close { background: color-mix(in srgb, var(--bg) 88%, transparent); }
+@media (max-width: 640px) {
+  .lb-nav { display: none; }
+  .lb-bar { flex-wrap: wrap; gap: 2px 16px; padding: 10px 0 14px; }
+  .lightbox.info .lb-exif { order: 3; flex-basis: 100%; }
+}
+
+/* ===== 主题切换：黑白交界线横扫（见 theme.js） ===== */
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: theme-sweep-ltr .55s cubic-bezier(.65, 0, .35, 1) both; }
+html[data-sweep="rtl"]::view-transition-new(root) { animation-name: theme-sweep-rtl; }
+@keyframes theme-sweep-ltr { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes theme-sweep-rtl { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+/* 扫过时新页面应该已是最终颜色，所以先关掉颜色渐变；开关圆点保留滑动 */
+html.theme-switching,
+html.theme-switching *:not(.dot),
+html.theme-switching *::before,
+html.theme-switching *::after { transition: none !important; }
+/* 明暗开关单独成一组，不被横扫一刀切换：黑块滑过去、底色与描边同时渐变，
+   时长和曲线与横扫完全一致，和交界线同时到位 */
+.theme-toggle { view-transition-name: theme-toggle; }
+::view-transition-group(theme-toggle) { animation: none; }
+::view-transition-old(theme-toggle) { display: none; }
+::view-transition-new(theme-toggle) { animation: none; }
+html.theme-switching .theme-toggle,
+html.theme-switching .theme-toggle .dot {
+  transition: transform .55s cubic-bezier(.65, 0, .35, 1), background-color .55s cubic-bezier(.65, 0, .35, 1),
+              border-color .55s cubic-bezier(.65, 0, .35, 1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}

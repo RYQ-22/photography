@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Admin — Ricky/photo</title>
+  <link rel="stylesheet" href="/style.css" />
+  <link rel="stylesheet" href="admin.css" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="wordmark" href="/admin/">Admin</a>
+    <nav class="topnav">
+      <button class="nav-btn" id="siteBtn" hidden>Site Info</button>
+      <button class="nav-btn" id="logout" hidden>Log out</button>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span class="dot"></span></button>
+    </nav>
+  </header>
+
+  <!-- Login -->
+  <section class="login" id="loginView" hidden>
+    <h1>Admin</h1>
+    <form id="loginForm">
+      <label class="field">
+        <span>Password</span>
+        <input type="password" id="password" autocomplete="current-password" required autofocus />
+      </label>
+      <button class="btn primary" type="submit">Log in →</button>
+      <p class="form-error" id="loginError"></p>
+    </form>
+  </section>
+
+  <!-- Library -->
+  <main class="library" id="libraryView" hidden>
+    <div class="lib-head">
+      <h1>Library</h1>
+      <p class="count" id="count"></p>
+    </div>
+
+    <label class="drop" id="drop">
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" multiple hidden />
+      <span class="drop-main">Drop photos here, or click to browse</span>
+      <span class="drop-sub">JPEG / PNG / WebP</span>
+    </label>
+    <ul class="queue" id="queue"></ul>
+
+    <div class="cards" id="cards"></div>
+    <p class="empty" id="empty" hidden>No photos yet.</p>
+  </main>
+
+  <!-- Edit drawer -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="mono" id="dIndex"></span>
+      <button class="nav-btn" id="dClose">Close</button>
+    </div>
+    <div class="drawer-img"><img id="dImg" alt="" /></div>
+    <form id="editForm" class="edit">
+      <p class="group">Display</p>
+      <label class="field"><span>Title</span><input name="title" /></label>
+      <label class="field"><span>Place</span><input name="place" placeholder="Tokyo, JP" /></label>
+      <label class="check"><input type="checkbox" name="published" /> <span>Show on site</span></label>
+
+      <p class="group">Shot info</p>
+      <div class="two">
+        <label class="field"><span>Camera</span><input name="camera" /><small data-exif="camera"></small></label>
+        <label class="field"><span>Lens</span><input name="lens" /><small data-exif="lens"></small></label>
+        <label class="field"><span>Focal length</span><input name="focal" placeholder="24mm" /><small data-exif="focal"></small></label>
+        <label class="field"><span>Aperture</span><input name="aperture" placeholder="f/1.8" /><small data-exif="aperture"></small></label>
+        <label class="field"><span>Shutter</span><input name="shutter" placeholder="1/125" /><small data-exif="shutter"></small></label>
+        <label class="field"><span>ISO</span><input name="iso" placeholder="100" /><small data-exif="iso"></small></label>
+        <label class="field wide"><span>Taken at</span><input name="takenAt" placeholder="2025-04-01 18:30" /><small data-exif="takenAt"></small></label>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" type="submit">Save</button>
+        <button class="btn" type="button" id="dReset">Reset to EXIF</button>
+        <span class="spacer"></span>
+        <button class="btn danger" type="button" id="dDelete">Delete</button>
+      </div>
+      <p class="form-status" id="dStatus"></p>
+    </form>
+  </aside>
+
+  <!-- Site Info drawer：前台显示的头像、文字和链接 -->
+  <aside class="drawer" id="siteDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <span class="mono">Site Info</span>
+      <button class="nav-btn" id="sClose">Close</button>
+    </div>
+    <form id="siteForm" class="edit">
+      <p class="group">Home page</p>
+      <div class="avatar-field">
+        <img class="avatar-preview" id="avatarPreview" alt="" />
+        <label class="field"><span>Avatar URL</span><input name="avatar" maxlength="500" placeholder="https://…" /></label>
+      </div>
+      <label class="field"><span>Wordmark</span><input name="wordmark" maxlength="24" required /></label>
+      <label class="field"><span>Name</span><input name="name" maxlength="60" /></label>
+      <label class="field"><span>About</span><textarea name="about" rows="5" maxlength="2000"></textarea></label>
+
+      <p class="group">Contact links</p>
+      <div class="links-edit" id="linksEdit"></div>
+      <div><button class="btn" type="button" id="addLink">Add link</button></div>
+
+      <p class="group">Browser</p>
+      <label class="field"><span>Page title</span><input name="title" maxlength="120" /></label>
+      <label class="field"><span>Description</span><textarea name="description" rows="3" maxlength="300"></textarea></label>
+
+      <div class="actions">
+        <button class="btn primary" type="submit">Save</button>
+      </div>
+      <p class="form-status" id="sStatus"></p>
+    </form>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/theme.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

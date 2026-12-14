@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ricky — Exploring and feeling</title>
+  <meta name="description" content="Photography by Ricky: cities, meals, quiet nature, and the real places behind anime." />
+  <!-- 只给背后的大字用：窄体高反差的展示衬线体，只下载 R 1 C K Y 这几个字符 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wdth,wght@62.5,300&text=R1CKY&display=block" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="home.css" />
+  <script>
+    // 在页面渲染前应用主题，避免闪烁；js 类用于开场动画前先藏起大字和照片
+    (function () {
+      var d = document.documentElement, t = localStorage.getItem('theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      d.dataset.theme = t;
+      d.classList.add('js');
+    })();
+  </script>
+</head>
+<body>
+  <!-- 背后固定的超大名字：开场时从中线向上下展开，之后照片从它上面滚过 -->
+  <div class="giant" aria-hidden="true"><span class="giant-word">R1cky</span></div>
+
+  <main id="top">
+    <h1 class="sr-only">Ricky — Photography</h1>
+    <section class="work" id="work">
+      <h2 class="sr-only">Work</h2>
+      <!-- 头像是照片墙的第一格（点它跳到 About）；开场时它先和名字排在同一行，往下滚时再上移落到这里。其余照片由 app.js 放进来 -->
+      <div class="grid" id="grid">
+        <figure class="tile sq tile-avatar">
+          <!-- 把 src 换成你的头像，比如 assets/avatar.jpg（建议 1:1，至少 400×400） -->
+          <button class="tile-img" type="button" data-goto="about" style="--ar:1/1" aria-label="About Ricky">
+            <img src="https://picsum.photos/seed/ricky-avatar/400/400" alt="Ricky" width="400" height="400" />
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="about" id="about">
+      <div>
+        <h2>About</h2>
+        <!-- 介绍在后台 Site 面板里设置 -->
+        <p>Hi, I'm Ricky. I take photos wherever I travel: the food I eat, the cities I wander, quiet corners of nature, and real places from the anime I love.</p>
+      </div>
+      <div>
+        <h2>Contact</h2>
+        <ul class="links">
+          <!-- 链接在后台 Site 面板里设置，这里是后端没启动时的默认内容 -->
+          <li><a href="mailto:hello@example.com">Email</a></li>
+          <li><a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a></li>
+          <li><a href="https://github.com/" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>© <span id="year"></span> <span id="ownerName">Ricky</span></span>
+    <button type="button" data-goto="top">Top</button>
+  </footer>
+
+  <!-- 底栏：固定在页面底部，按钮与页边对齐 -->
+  <nav class="dock" aria-label="Site">
+    <button class="box-btn" type="button" data-goto="about">About</button>
+    <button class="box-btn theme-toggle" id="themeToggle" aria-label="Toggle dark mode"><span class="dot"></span></button>
+  </nav>
+
+  <!-- 灯箱：照片由 app.js 放进 lbTrack（一条可左右滑动的胶片带） -->
+  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Photo viewer">
+    <div class="lb-bg" id="lbBg"></div>
+    <div class="lb-track" id="lbTrack"></div>
+    <div class="lb-ui">
+      <button class="lb-close" id="lbClose">Close</button>
+      <button class="lb-nav lb-prev" id="lbPrev" aria-label="Previous photo">Prev</button>
+      <button class="lb-nav lb-next" id="lbNext" aria-label="Next photo">Next</button>
+      <div class="lb-bar">
+        <p class="lb-meta">
+          <span class="lb-count num" id="lbIndex"></span>
+          <span class="lb-title" id="lbTitle"></span>
+          <span class="lb-place" id="lbPlace"></span>
+        </p>
+        <p class="lb-exif num" id="lbExif"></p>
+        <button class="lb-info" id="lbInfo" aria-pressed="false" title="Shot info (I)">Info</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="theme.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

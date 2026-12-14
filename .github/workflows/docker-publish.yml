@@ -1,0 +1,56 @@
+# 推送到默认分支（main）时自动构建 Docker 镜像并发布到 GitHub Container Registry：
+#   ghcr.io/<用户名>/<仓库名>:latest      最新版本
+#   ghcr.io/<用户名>/<仓库名>:sha-xxxxxxx  每次提交对应的版本，方便回滚
+# 推送 v1.2.3 这样的标签时额外发布 1.2.3、1.2 两个版本号标签。
+# 用仓库自带的 GITHUB_TOKEN 登录，不需要另外配置密钥。
+name: Publish Docker image
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # 多架构：amd64（普通服务器 / 电脑）和 arm64（树莓派、苹果芯片、ARM 云主机）
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

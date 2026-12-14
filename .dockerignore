@@ -1,0 +1,8 @@
+# 照片、数据库和后台密码绝不能打进镜像
+data/
+.git/
+.github/
+.claude/
+*.md
+Dockerfile
+.dockerignore
