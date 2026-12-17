@@ -237,15 +237,18 @@
     });
     // At most 2 uploads at a time
     let next = 0, ok = 0;
+    const added = []; // 按选择顺序记下新照片；两路并发，服务端的入库顺序可能和选择顺序不同
     async function worker() {
       while (next < items.length) {
-        const { f, li } = items[next++];
+        const i = next++;
+        const { f, li } = items[i];
         const st = li.querySelector('.st');
         st.textContent = 'Uploading';
         try {
           const fd = new FormData(); fd.append('file', f);
           const p = await api('POST', '/api/admin/photos', fd);
-          photos.unshift(p); render();
+          added[i] = p;
+          photos.push(p); render();
           li.className = 'ok';
           st.textContent = [p.camera, p.lens].filter(Boolean).join(' · ') || 'Done (no EXIF)';
           ok++;
@@ -255,6 +258,14 @@
       }
     }
     await Promise.all([worker(), worker()]);
+    // 先完成的先入库：如果和选择顺序不一致，把这批照片按选择顺序重排到末尾
+    const fresh = added.filter(Boolean);
+    const want = photos.filter((p) => !fresh.includes(p)).concat(fresh);
+    if (want.some((p, i) => p !== photos[i])) {
+      photos.splice(0, photos.length, ...want); render();
+      try { await api('PUT', '/api/admin/order', { ids: want.map((p) => p.id) }); }
+      catch (err) { toast(err.message); load(); }
+    }
     if (ok) toast(`Uploaded ${ok} ${ok === 1 ? 'photo' : 'photos'}`);
     setTimeout(() => items.forEach(({ li }) => li.classList.contains('ok') && li.remove()), 6000);
   }

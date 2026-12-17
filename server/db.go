@@ -103,7 +103,7 @@ func (db *DB) List(onlyPublished bool) ([]Photo, error) {
 	if onlyPublished {
 		q += ` WHERE published = 1`
 	}
-	q += ` ORDER BY sort_order, id DESC`
+	q += ` ORDER BY sort_order, id`
 	rows, err := db.Query(q)
 	if err != nil {
 		return nil, err
@@ -124,12 +124,12 @@ func (db *DB) Get(id int64) (Photo, error) {
 	return scanPhoto(db.QueryRow(`SELECT `+cols+` FROM photos WHERE id = ?`, id))
 }
 
-// Insert 新照片排在最前面
+// Insert 新照片排在最后面
 func (db *DB) Insert(p *Photo) error {
 	exifJSON, _ := json.Marshal(p.Exif)
 	res, err := db.Exec(`INSERT INTO photos
 	  (file, width, height, title, place, series, camera, lens, focal, aperture, shutter, iso, taken_at, exif_json, published, sort_order, created_at, placeholder)
-	  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, (SELECT COALESCE(MIN(sort_order), 0) - 1 FROM photos), ?, ?)`,
+	  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, (SELECT COALESCE(MAX(sort_order), -1) + 1 FROM photos), ?, ?)`,
 		p.File, p.Width, p.Height, p.Title, p.Place, p.Series,
 		p.Camera, p.Lens, p.Focal, p.Aperture, p.Shutter, p.ISO, p.TakenAt,
 		string(exifJSON), p.Published, time.Now().UTC().Format(time.RFC3339), p.Placeholder)
