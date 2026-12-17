@@ -342,7 +342,9 @@
       const opts = { duration: 2000, delay: 200, easing: 'ease', fill: 'both' };
       const frames = [{ clipPath: 'inset(50% 0)' }, { clipPath: 'inset(0 0)' }];
       giant.animate(frames, opts);
-      fly.animate(frames, opts);
+      // 字母只占大字框高的中间一段（上下各空约 11% / 15%），框展开到约 78% 时字就完整了（约 1.16s）；
+      // 头像填满整个框，用同样的时长要到 2.2s 才完整，看起来晚了 1s。缩短头像的时长，让它比字晚约 0.5s 完成（约 1.65s）
+      fly.animate(frames, { ...opts, duration: 1450 });
     });
   }
 
